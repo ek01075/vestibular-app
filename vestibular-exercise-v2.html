@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Vestibular Exercise</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --blue: #185FA5; --blue-light: #E6F1FB;
+    --green: #4CAF50; --red: #D32F2F;
+    --amber: #BA7517; --amber-light: #FAEEDA; --amber-border: #EF9F27; --amber-dark: #633806;
+    --gray-border: rgba(0,0,0,0.15); --gray-border-med: rgba(0,0,0,0.25);
+    --text: #1a1a1a; --text-muted: #6b6b6b;
+    --surface: #ffffff;
+    --radius: 8px; --radius-lg: 12px;
+    --border-thickness: 14px;
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0eeea; min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; }
+  .app { width: 100%; max-width: 420px; min-height: 100vh; background: var(--surface); position: relative; }
+  .screen { width: 100%; display: none; }
+  .screen.active { display: block; }
+  .header { padding: 1.25rem 1.25rem 0.75rem; border-bottom: 0.5px solid var(--gray-border); }
+  .header h1 { font-size: 17px; font-weight: 600; color: var(--text); }
+  .header p { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+  .section { padding: 1rem 1.25rem; border-bottom: 0.5px solid var(--gray-border); }
+  .section-label { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; }
+  .exercise-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .toggle-btn { padding: 10px 6px; border: 0.5px solid var(--gray-border-med); border-radius: var(--radius); background: var(--surface); color: var(--text-muted); font-size: 13px; font-weight: 500; cursor: pointer; text-align: center; line-height: 1.3; transition: all 0.15s; }
+  .toggle-btn.active { border: 2px solid var(--blue); color: var(--blue); background: var(--blue-light); }
+  .toggle-btn .ex-code { font-size: 15px; font-weight: 600; display: block; margin-bottom: 2px; }
+  .toggle-btn .ex-desc { font-size: 11px; display: block; }
+  .plane-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .plane-btn { padding: 9px 6px; border: 0.5px solid var(--gray-border-med); border-radius: var(--radius); background: var(--surface); color: var(--text-muted); font-size: 13px; font-weight: 500; cursor: pointer; text-align: center; transition: all 0.15s; }
+  .plane-btn.active { border: 2px solid var(--blue); color: var(--blue); background: var(--blue-light); }
+  .field-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .field-row:last-child { margin-bottom: 0; }
+  .field-label { font-size: 13px; color: var(--text-muted); min-width: 80px; }
+  .field-value { font-size: 14px; font-weight: 500; color: var(--text); min-width: 52px; text-align: right; }
+  input[type="range"] { flex: 1; -webkit-appearance: none; height: 4px; background: var(--gray-border-med); border-radius: 2px; outline: none; }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--blue); cursor: pointer; }
+  input[type="text"] { flex: 1; font-size: 16px; padding: 8px 10px; border: 0.5px solid var(--gray-border-med); border-radius: var(--radius); background: var(--surface); color: var(--text); }
+  .bg-levels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .bg-btn { padding: 8px 4px; border: 0.5px solid var(--gray-border-med); border-radius: var(--radius); background: var(--surface); color: var(--text-muted); font-size: 12px; cursor: pointer; text-align: center; transition: all 0.15s; }
+  .bg-btn.active { border: 2px solid var(--blue); color: var(--blue); background: var(--blue-light); }
+  .bg-btn .lvl { font-size: 15px; font-weight: 600; display: block; }
+  .bg-btn .warn { font-size: 9px; color: var(--amber); display: block; margin-top: 2px; }
+  .x2-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .x2-btn { padding: 8px; border: 0.5px solid var(--gray-border-med); border-radius: var(--radius); background: var(--surface); color: var(--text-muted); font-size: 13px; cursor: pointer; text-align: center; transition: all 0.15s; }
+  .x2-btn.active { border: 2px solid var(--blue); color: var(--blue); background: var(--blue-light); }
+  .warning-box { margin: 0 1.25rem; padding: 10px 12px; background: var(--amber-light); border: 0.5px solid var(--amber-border); border-radius: var(--radius); font-size: 12px; color: var(--amber-dark); display: none; gap: 8px; align-items: flex-start; }
+  .warning-box.show { display: flex; }
+  .confirm-section { border-bottom: 0.5px solid var(--gray-border); }
+  .confirm-label { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; padding: 0.75rem 1.25rem 0; }
+  .check-row { display: flex; align-items: flex-start; gap: 10px; padding: 0.75rem 1.25rem; border-top: 0.5px solid var(--gray-border); }
+  .check-row label { font-size: 13px; color: var(--text); flex: 1; line-height: 1.5; cursor: pointer; }
+  .check-row label span { display: block; font-size: 11px; color: var(--text-muted); margin-top: 3px; line-height: 1.4; }
+  input[type="checkbox"] { width: 18px; height: 18px; flex-shrink: 0; cursor: pointer; margin-top: 1px; accent-color: var(--blue); }
+  .start-btn { display: block; width: calc(100% - 2.5rem); margin: 1rem 1.25rem; padding: 14px; background: var(--blue); color: white; border: none; border-radius: var(--radius); font-size: 16px; font-weight: 600; cursor: pointer; transition: opacity 0.15s; }
+  .start-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .sens-labels { display: flex; justify-content: space-between; margin-top: 4px; }
+  .sens-labels span { font-size: 10px; color: var(--text-muted); }
+  #exercise-screen { position: relative; width: 100%; height: 100vh; display: none; align-items: center; justify-content: center; overflow: hidden; }
+  #exercise-screen.active { display: flex; }
+  #bg-layer { position: absolute; inset: 0; background: #fff; }
+  #border-ring { position: absolute; inset: 0; pointer-events: none; z-index: 10; transition: box-shadow 0.35s; }
+  #border-ring.neutral { box-shadow: inset 0 0 0 var(--border-thickness) rgba(128,128,128,0.25); }
+  #border-ring.green   { box-shadow: inset 0 0 0 var(--border-thickness) var(--green); }
+  #border-ring.red     { box-shadow: inset 0 0 0 var(--border-thickness) var(--red); }
+  #target-wrap { position: relative; z-index: 5; text-align: center; }
+  #target-letter { font-size: 96px; font-weight: 600; line-height: 1; user-select: none; color: #111; will-change: transform, color; transition: color 0.1s ease-in-out; }
+  #target-letter.on-dark { color: #fff; }
+  #target-letter.fixation-flash { color: #D32F2F !important; }
+  .hud { position: absolute; top: 0; left: 0; right: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: rgba(0,0,0,0.5); }
+  .hud-item { text-align: center; }
+  .hud-val { font-size: 17px; font-weight: 600; color: #fff; }
+  .hud-lbl { font-size: 10px; color: rgba(255,255,255,0.6); margin-top: 1px; }
+  .ex-controls { position: absolute; bottom: 0; left: 0; right: 0; z-index: 20; display: flex; gap: 10px; padding: 12px 16px; background: rgba(0,0,0,0.5); }
+  .ctrl-btn { flex: 1; padding: 11px; border: 0.5px solid rgba(255,255,255,0.3); border-radius: var(--radius); background: rgba(255,255,255,0.12); color: #fff; font-size: 14px; font-weight: 500; cursor: pointer; }
+  .ctrl-btn.end { background: rgba(211,47,47,0.75); border-color: rgba(211,47,47,0.9); }
+  .overlay { position: absolute; inset: 0; z-index: 30; background: rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; }
+  .overlay-card { background: var(--surface); border-radius: var(--radius-lg); padding: 1.5rem; width: 300px; text-align: center; }
+  .overlay-card h2 { font-size: 16px; font-weight: 600; margin-bottom: 8px; color: var(--text); }
+  .overlay-card p { font-size: 13px; color: var(--text-muted); line-height: 1.55; margin-bottom: 1rem; }
+  .overlay-btn { width: 100%; padding: 11px; background: var(--blue); color: #fff; border: none; border-radius: var(--radius); font-size: 14px; font-weight: 500; cursor: pointer; margin-top: 6px; }
+  .overlay-btn.secondary { background: transparent; color: var(--text-muted); border: 0.5px solid var(--gray-border-med); margin-top: 8px; }
+  #load-bar-wrap { width: 100%; height: 4px; background: rgba(0,0,0,0.1); border-radius: 2px; margin: 10px 0 14px; }
+  #load-bar { height: 4px; background: var(--blue); border-radius: 2px; width: 0%; transition: width 0.4s; }
+  #rom-indicator { position: absolute; bottom: 72px; right: 16px; z-index: 20; background: rgba(0,0,0,0.5); border-radius: var(--radius); padding: 6px 10px; text-align: center; display: none; }
+  #rom-indicator.show { display: block; }
+  #rom-val-live { font-size: 18px; font-weight: 600; color: #fff; }
+  #rom-target-lbl { font-size: 10px; color: rgba(255,255,255,0.6); }
+
+  /* ── Summary screen ── */
+  #summary-screen { background: var(--surface); }
+  .summary-header { padding: 2rem 1.25rem 1.25rem; text-align: center; border-bottom: 0.5px solid var(--gray-border); }
+  .summary-header .checkmark { width: 52px; height: 52px; border-radius: 50%; background: #E8F5E9; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; font-size: 26px; }
+  .summary-header h2 { font-size: 20px; font-weight: 700; color: var(--text); }
+  .summary-header p { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+  .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--gray-border); border-top: 0.5px solid var(--gray-border); border-bottom: 0.5px solid var(--gray-border); }
+  .summary-cell { background: var(--surface); padding: 1.1rem 1rem; }
+  .summary-cell .sc-label { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+  .summary-cell .sc-val { font-size: 26px; font-weight: 700; color: var(--text); line-height: 1; }
+  .summary-cell .sc-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; line-height: 1.4; }
+  .summary-cell.highlight .sc-val { color: var(--blue); }
+  .summary-cell.good .sc-val { color: var(--green); }
+  .summary-cell.warn .sc-val { color: var(--amber); }
+  .summary-settings { padding: 1rem 1.25rem; border-bottom: 0.5px solid var(--gray-border); }
+  .summary-settings .section-label { margin-bottom: 10px; }
+  .settings-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: 12px; padding: 4px 10px; border-radius: 100px; background: var(--blue-light); color: var(--blue); font-weight: 500; border: 0.5px solid #bed5f0; }
+  .summary-actions { padding: 1.25rem; display: flex; flex-direction: column; gap: 10px; }
+  .summary-btn { width: 100%; padding: 13px; border: none; border-radius: var(--radius); font-size: 15px; font-weight: 600; cursor: pointer; }
+  .summary-btn.primary { background: var(--blue); color: #fff; }
+  .summary-btn.secondary { background: transparent; color: var(--text-muted); border: 0.5px solid var(--gray-border-med); font-weight: 500; }
+  .rom-bar-wrap { margin-top: 8px; height: 6px; background: rgba(0,0,0,0.08); border-radius: 3px; overflow: hidden; }
+  .rom-bar-fill { height: 100%; border-radius: 3px; transition: width 0.8s ease; }
+  .gaze-ring { width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto; position: relative; }
+  .gaze-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div id="setup-screen" class="screen active">
+    <div class="header">
+      <h1>Vestibular exercise</h1>
+      <p>Configure session before handing device to participant</p>
+    </div>
+    <div class="section">
+      <div class="section-label">Exercise type</div>
+      <div class="exercise-toggle">
+        <button class="toggle-btn active" onclick="setExType('x1')">
+          <span class="ex-code">X1</span>
+          <span class="ex-desc">Gaze stabilization — stationary target</span>
+        </button>
+        <button class="toggle-btn" onclick="setExType('x2')">
+          <span class="ex-code">X2</span>
+          <span class="ex-desc">Gaze stabilization — moving target</span>
+        </button>
+      </div>
+      <div id="x2-opts" style="display:none; margin-top:10px;">
+        <div class="section-label" style="margin-bottom:6px;">Target movement</div>
+        <div class="x2-options">
+          <button class="x2-btn active" onclick="setX2Dir('horizontal')">&#8596; Horizontal</button>
+          <button class="x2-btn" onclick="setX2Dir('vertical')">&#8597; Vertical</button>
+        </div>
+        <div class="field-row" style="margin-top:10px;">
+          <span class="field-label">Amplitude</span>
+          <input type="range" min="20" max="140" value="70" step="1" id="amp-slider" oninput="updateAmp(this.value)">
+          <span class="field-value" id="amp-val">70 px</span>
+        </div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label">Head movement plane</div>
+      <div class="plane-toggle">
+        <button class="plane-btn active" onclick="setPlane('horizontal')">&#8596; Horizontal<br><small style="font-size:10px;opacity:0.7">turning left / right</small></button>
+        <button class="plane-btn" onclick="setPlane('vertical')">&#8597; Vertical<br><small style="font-size:10px;opacity:0.7">nodding up / down</small></button>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label">Target</div>
+      <div class="field-row">
+        <span class="field-label">Letter / word</span>
+        <input type="text" id="target-input" maxlength="8" value="E" placeholder="e.g. E or HOME">
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label">Metronome</div>
+      <div class="field-row">
+        <span class="field-label">Tempo</span>
+        <input type="range" min="20" max="120" value="60" step="1" id="bpm-slider" oninput="updateBpm(this.value)">
+        <span class="field-value" id="bpm-val">60 BPM</span>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label">Session duration</div>
+      <div class="field-row">
+        <span class="field-label">Duration</span>
+        <input type="range" min="1" max="10" value="2" step="1" id="dur-slider" oninput="updateDur(this.value)">
+        <span class="field-value" id="dur-val">2 min</span>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label">Target head ROM</div>
+      <div class="field-row">
+        <span class="field-label">Degrees</span>
+        <input type="range" min="10" max="60" value="30" step="5" id="rom-slider" oninput="updateRom(this.value)">
+        <span class="field-value" id="rom-val">30&deg;</span>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label">Eye fixation sensitivity</div>
+      <div class="field-row">
+        <span class="field-label">Sensitivity</span>
+        <input type="range" min="1" max="5" value="3" step="1" id="sens-slider" oninput="updateSens(this.value)">
+        <span class="field-value" id="sens-val">Medium</span>
+      </div>
+      <div class="sens-labels">
+        <span>Low (glasses / glare)</span>
+        <span>High</span>
+      </div>
+      <p style="font-size:11px;color:var(--text-muted);margin-top:8px;line-height:1.4;">
+        Note: gaze detection works best with the head still. During active head movement some false triggers may occur.
+      </p>
+    </div>
+    <div class="section">
+      <div class="section-label">Background complexity</div>
+      <div class="bg-levels">
+        <button class="bg-btn active" onclick="setBg(1)"><span class="lvl">1</span>Plain</button>
+        <button class="bg-btn" onclick="setBg(2)"><span class="lvl">2</span>Stripes</button>
+        <button class="bg-btn" onclick="setBg(3)"><span class="lvl">3</span>Check</button>
+        <button class="bg-btn" onclick="setBg(4)"><span class="lvl">4</span>Moving<span class="warn">&#9888;</span></button>
+        <button class="bg-btn" onclick="setBg(5)"><span class="lvl">5</span>Flow<span class="warn">&#9888;</span></button>
+      </div>
+    </div>
+    <div id="pse-warning" class="warning-box">
+      <span style="font-size:16px;">&#9888;</span>
+      <span>Level 4&#8211;5 uses dynamic patterns. Only use if the participant has no history of photosensitive epilepsy.</span>
+    </div>
+    <div class="confirm-section">
+      <div class="confirm-label">Before starting</div>
+      <div class="check-row">
+        <input type="checkbox" id="epilepsy-check" onchange="updateStart()">
+        <label for="epilepsy-check">
+          I confirm I have no known history of photosensitive epilepsy
+          <span>Therapist: only enable levels 4&#8211;5 if this box is checked</span>
+        </label>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="symptoms-check" onchange="updateStart()">
+        <label for="symptoms-check">
+          I understand these exercises may cause temporary dizziness or nausea
+          <span>This is a normal response. Stop and rest if symptoms become severe or intolerable. These exercises are not a substitute for professional medical advice.</span>
+        </label>
+      </div>
+    </div>
+    <button class="start-btn" id="start-btn" onclick="goToExercise()" disabled>Start session</button>
+  </div>
+
+  <div id="exercise-screen" class="screen">
+    <div id="bg-layer"></div>
+    <div id="border-ring" class="neutral"></div>
+    <div class="overlay" id="loading-overlay">
+      <div class="overlay-card">
+        <h2>Starting camera</h2>
+        <p>Loading movement tracking. This takes a few seconds on first use.</p>
+        <div id="load-bar-wrap"><div id="load-bar"></div></div>
+        <p id="load-status" style="font-size:12px;color:#888;">Initialising&hellip;</p>
+      </div>
+    </div>
+    <div class="overlay" id="camera-notice" style="display:none;">
+      <div class="overlay-card">
+        <h2>Camera feedback active</h2>
+        <p>The camera tracks head movement and eye fixation in real time. No video is recorded or stored on this device.</p>
+        <button class="overlay-btn" onclick="startExercise()">Start exercise</button>
+        <button class="overlay-btn secondary" onclick="startWithoutCamera()">Continue without camera</button>
+      </div>
+    </div>
+    <div class="overlay" id="camera-error" style="display:none;">
+      <div class="overlay-card">
+        <h2>Camera unavailable</h2>
+        <p id="camera-error-msg">Camera access was denied or is not available.</p>
+        <button class="overlay-btn" onclick="startWithoutCamera()">Continue without camera</button>
+      </div>
+    </div>
+    <div class="hud">
+      <div class="hud-item"><div class="hud-val" id="hud-type">X1</div><div class="hud-lbl">exercise</div></div>
+      <div class="hud-item"><div class="hud-val" id="hud-timer">2:00</div><div class="hud-lbl">remaining</div></div>
+      <div class="hud-item"><div class="hud-val" id="hud-bpm">60</div><div class="hud-lbl">BPM</div></div>
+    </div>
+    <div id="target-wrap">
+      <div id="target-letter">E</div>
+    </div>
+    <div id="rom-indicator">
+      <div id="rom-val-live">0&deg;</div>
+      <div id="rom-target-lbl">target: 30&deg;</div>
+    </div>
+    <div class="ex-controls">
+      <button class="ctrl-btn" id="pause-btn" onclick="togglePause()">Pause</button>
+      <button class="ctrl-btn end" onclick="endSession()">End session</button>
+    </div>
+  </div>
+
+  <!-- ── Summary screen ── -->
+  <div id="summary-screen" class="screen">
+    <div class="summary-header">
+      <div class="checkmark">✓</div>
+      <h2>Session complete</h2>
+      <p id="sum-subtitle">Good work — here's how it went.</p>
+    </div>
+
+    <div class="summary-grid">
+      <div class="summary-cell highlight">
+        <div class="sc-label">Duration</div>
+        <div class="sc-val" id="sum-duration">—</div>
+        <div class="sc-sub" id="sum-duration-sub">of session</div>
+      </div>
+      <div class="summary-cell">
+        <div class="sc-label">Exercise</div>
+        <div class="sc-val" id="sum-extype">—</div>
+        <div class="sc-sub" id="sum-plane">—</div>
+      </div>
+      <div class="summary-cell" id="sum-rom-cell">
+        <div class="sc-label">Avg head ROM</div>
+        <div class="sc-val" id="sum-rom">—</div>
+        <div class="sc-sub" id="sum-rom-sub">—</div>
+        <div class="rom-bar-wrap" id="sum-rom-bar-wrap" style="display:none;">
+          <div class="rom-bar-fill" id="sum-rom-bar" style="width:0%;background:var(--green);"></div>
+        </div>
+      </div>
+      <div class="summary-cell" id="sum-gaze-cell">
+        <div class="sc-label">Gaze fixation</div>
+        <div class="sc-val" id="sum-gaze">—</div>
+        <div class="sc-sub" id="sum-gaze-sub">—</div>
+      </div>
+    </div>
+
+    <div class="summary-settings">
+      <div class="section-label">Session settings</div>
+      <div class="settings-chips" id="sum-chips"></div>
+    </div>
+
+    <div class="summary-actions">
+      <button class="summary-btn primary" onclick="repeatSession()">Repeat this session</button>
+      <button class="summary-btn secondary" onclick="newSession()">Change settings</button>
+    </div>
+  </div>
+
+</div>
+
+<script type="module">
+import { FaceLandmarker, FilesetResolver } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm';
+
+// Sensitivity: iris deviation from eye socket center (0=center, 0.5=edge)
+// Only active when head is relatively still (ROM < HEAD_STILL_THRESHOLD degrees)
+const SENS_THRESHOLDS   = { 1:0.22, 2:0.19, 3:0.15, 4:0.11, 5:0.08 };
+const SENS_LABELS       = { 1:'Low', 2:'Low–Med', 3:'Medium', 4:'Med–High', 5:'High' };
+const HEAD_STILL_THRESH = 8; // degrees — suppress gaze check during active head rotation
+const IRIS_SMOOTH       = 6; // rolling average frames for iris smoothing
+
+const cfg = {
+  exType:'x1', x2Dir:'horizontal', x2Amp:70,
+  plane:'horizontal',
+  target:'E', bpm:60, dur:2, rom:30, bgLevel:1, sens:3
+};
+const sess = {
+  running:false, paused:false, totalSecs:0, elapsed:0,
+  metTimeout:null, timerInterval:null, audioCtx:null,
+  romHistory:[], targetX:0, targetDir:1, bgOffset:0,
+  cameraActive:false, faceLandmarker:null, videoStream:null,
+  peakRom:0, beatCount:0, irisBuf:[],
+  // Summary tracking
+  romSamples:[], gazeFramesTotal:0, gazeFramesOnTarget:0
+};
+
+const video = document.createElement('video');
+video.setAttribute('playsinline',''); video.muted=true;
+
+window.setExType = t => {
+  cfg.exType=t;
+  document.querySelectorAll('.toggle-btn').forEach((b,i)=>
+    b.classList.toggle('active',(i===0&&t==='x1')||(i===1&&t==='x2')));
+  document.getElementById('x2-opts').style.display=t==='x2'?'block':'none';
+};
+window.setX2Dir = d => {
+  cfg.x2Dir=d;
+  document.querySelectorAll('.x2-btn').forEach((b,i)=>
+    b.classList.toggle('active',(i===0&&d==='horizontal')||(i===1&&d==='vertical')));
+};
+window.setPlane = p => {
+  cfg.plane=p;
+  document.querySelectorAll('.plane-btn').forEach((b,i)=>
+    b.classList.toggle('active',(i===0&&p==='horizontal')||(i===1&&p==='vertical')));
+};
+window.updateAmp  = v => { cfg.x2Amp=+v; document.getElementById('amp-val').textContent=v+' px'; };
+window.updateBpm  = v => { cfg.bpm=+v;   document.getElementById('bpm-val').textContent=v+' BPM'; };
+window.updateDur  = v => { cfg.dur=+v;   document.getElementById('dur-val').textContent=v+' min'; };
+window.updateRom  = v => {
+  cfg.rom=+v;
+  document.getElementById('rom-val').textContent=v+'°';
+  document.getElementById('rom-target-lbl').textContent='target: '+v+'°';
+};
+window.updateSens = v => {
+  cfg.sens=+v;
+  document.getElementById('sens-val').textContent=SENS_LABELS[v];
+};
+window.setBg = n => {
+  cfg.bgLevel=n;
+  document.querySelectorAll('.bg-btn').forEach((b,i)=>b.classList.toggle('active',i===n-1));
+  document.getElementById('pse-warning').classList.toggle('show',n>=4);
+  window.updateStart();
+};
+window.updateStart = () => {
+  const ok=document.getElementById('epilepsy-check').checked &&
+           document.getElementById('symptoms-check').checked;
+  document.getElementById('start-btn').disabled=!ok;
+};
+
+window.goToExercise = () => {
+  cfg.target=document.getElementById('target-input').value.trim()||'E';
+  document.getElementById('setup-screen').classList.remove('active');
+  document.getElementById('exercise-screen').classList.add('active');
+  document.getElementById('target-letter').textContent=cfg.target;
+  document.getElementById('hud-type').textContent=cfg.exType.toUpperCase();
+  document.getElementById('hud-bpm').textContent=cfg.bpm;
+  document.getElementById('rom-target-lbl').textContent='target: '+cfg.rom+'°';
+  sess.totalSecs=cfg.dur*60; sess.elapsed=0;
+  renderBg(); updateTimerDisplay();
+  document.getElementById('target-letter').className=cfg.bgLevel>=3?'on-dark':'';
+  initMediaPipe();
+};
+
+async function initMediaPipe() {
+  setLoadStatus('Loading vision runtime…',10);
+  try {
+    const vision=await FilesetResolver.forVisionTasks(
+      'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
+    );
+    setLoadStatus('Loading face tracking model…',40);
+    sess.faceLandmarker=await FaceLandmarker.createFromOptions(vision,{
+      baseOptions:{
+        modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
+        delegate:'CPU'
+      },
+      runningMode:'VIDEO', numFaces:1,
+      outputFacialTransformationMatrixes:true
+    });
+    setLoadStatus('Starting camera…',75);
+    await startCamera();
+  } catch(err){ showCameraError('Could not load tracking model: '+err.message); }
+}
+
+async function startCamera() {
+  try {
+    const stream=await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false
+    });
+    sess.videoStream=stream; video.srcObject=stream;
+    await video.play();
+    sess.cameraActive=true;
+    setLoadStatus('Ready',100);
+    setTimeout(()=>{
+      document.getElementById('loading-overlay').style.display='none';
+      document.getElementById('camera-notice').style.display='flex';
+    },400);
+  } catch(err){
+    showCameraError(err.name==='NotAllowedError'
+      ?'Camera permission was denied. Please allow camera access in your browser settings and reload.'
+      :'Camera is not available: '+err.message);
+  }
+}
+
+function setLoadStatus(msg,pct){
+  document.getElementById('load-status').textContent=msg;
+  document.getElementById('load-bar').style.width=pct+'%';
+}
+function showCameraError(msg){
+  document.getElementById('loading-overlay').style.display='none';
+  document.getElementById('camera-error-msg').textContent=msg;
+  document.getElementById('camera-error').style.display='flex';
+}
+window.startWithoutCamera=()=>{
+  document.getElementById('camera-notice').style.display='none';
+  document.getElementById('camera-error').style.display='none';
+  sess.cameraActive=false; beginExercise();
+};
+window.startExercise=()=>{
+  document.getElementById('camera-notice').style.display='none';
+  beginExercise();
+  if(sess.cameraActive) requestAnimationFrame(trackLoop);
+};
+
+let lastVideoTime=-1;
+function trackLoop(){
+  if(!sess.running||sess.paused){ if(sess.running) requestAnimationFrame(trackLoop); return; }
+  if(video.currentTime!==lastVideoTime&&sess.faceLandmarker){
+    lastVideoTime=video.currentTime;
+    const r=sess.faceLandmarker.detectForVideo(video,performance.now());
+    if(r?.facialTransformationMatrixes?.length>0) processLandmarks(r);
+  }
+  requestAnimationFrame(trackLoop);
+}
+
+function processLandmarks(r){
+  const m=r.facialTransformationMatrixes[0].data;
+  const yawDeg  =Math.asin(-m[2])*(180/Math.PI);
+  const pitchDeg=Math.asin( m[6])*(180/Math.PI);
+  const romDeg  =cfg.plane==='horizontal'?yawDeg:pitchDeg;
+
+  if(Math.abs(romDeg)>Math.abs(sess.peakRom)) sess.peakRom=romDeg;
+  sess.romSamples.push(Math.abs(romDeg));
+  document.getElementById('rom-val-live').textContent=Math.round(Math.abs(romDeg))+'°';
+  document.getElementById('rom-indicator').classList.add('show');
+
+  // Only run gaze check when head is relatively still
+  // This avoids false positives caused by camera-space iris shift during head rotation
+  const headStill=Math.abs(yawDeg)<HEAD_STILL_THRESH && Math.abs(pitchDeg)<HEAD_STILL_THRESH;
+  const lm=r.faceLandmarks?.[0];
+  if(lm&&lm.length>=477){
+    if(headStill){
+      checkGaze2D(lm);
+    } else {
+      // Clear iris buffer while head is moving so we start fresh when it stills
+      sess.irisBuf=[];
+    }
+  }
+}
+
+// Simplified 2D iris-center check — active only when head is still
+// Left eye:  outer=33, inner=133, top=159, bottom=145, iris=468
+// Right eye: inner=362, outer=263, top=386, bottom=374, iris=473
+function checkGaze2D(lm){
+  const lOX=lm[33].x,  lIX=lm[133].x;
+  const lTY=lm[159].y, lBY=lm[145].y;
+  const lW=Math.abs(lIX-lOX), lH=Math.abs(lBY-lTY);
+  const lCX=(lOX+lIX)/2, lCY=(lTY+lBY)/2;
+  const lDX=lW>0.001?(lm[468].x-lCX)/lW:0;
+  const lDY=lH>0.001?(lm[468].y-lCY)/lH:0;
+  const lDist=Math.sqrt(lDX*lDX+lDY*lDY);
+
+  const rIX=lm[362].x, rOX=lm[263].x;
+  const rTY=lm[386].y, rBY=lm[374].y;
+  const rW=Math.abs(rOX-rIX), rH=Math.abs(rBY-rTY);
+  const rCX=(rIX+rOX)/2, rCY=(rTY+rBY)/2;
+  const rDX=rW>0.001?(lm[473].x-rCX)/rW:0;
+  const rDY=rH>0.001?(lm[473].y-rCY)/rH:0;
+  const rDist=Math.sqrt(rDX*rDX+rDY*rDY);
+
+  const rawDist=(lDist+rDist)/2;
+
+  // Smooth over rolling window
+  sess.irisBuf.push(rawDist);
+  if(sess.irisBuf.length>IRIS_SMOOTH) sess.irisBuf.shift();
+  const smoothed=sess.irisBuf.reduce((a,b)=>a+b,0)/sess.irisBuf.length;
+
+  if(smoothed>SENS_THRESHOLDS[cfg.sens]) {
+    sess.gazeFramesTotal++;
+    triggerFixationAlert();
+  } else {
+    sess.gazeFramesTotal++;
+    sess.gazeFramesOnTarget++;
+  }
+}
+
+let fixCooldown=false;
+function triggerFixationAlert(){
+  if(fixCooldown) return;
+  fixCooldown=true;
+  playFixationTone();
+  const el=document.getElementById('target-letter');
+  el.classList.add('fixation-flash');
+  setTimeout(()=>{ el.classList.remove('fixation-flash'); fixCooldown=false; },600);
+}
+
+function onBeat(){
+  if(cfg.exType==='x2') sess.targetDir*=-1;
+  if(sess.cameraActive){
+    sess.romHistory.push(Math.abs(sess.peakRom)>=cfg.rom?1:0);
+    if(sess.romHistory.length>5) sess.romHistory.shift();
+    const avg=sess.romHistory.reduce((a,b)=>a+b,0)/sess.romHistory.length;
+    document.getElementById('border-ring').className=
+      sess.romHistory.length<2?'neutral':avg>=0.6?'green':'red';
+    sess.peakRom=0;
+  }
+}
+
+function beginExercise(){
+  sess.running=true; sess.paused=false;
+  sess.beatCount=0; sess.romHistory=[];
+  sess.targetX=0; sess.targetDir=1; sess.peakRom=0; sess.irisBuf=[];
+  sess.romSamples=[]; sess.gazeFramesTotal=0; sess.gazeFramesOnTarget=0;
+  sess.audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  scheduleBeat();
+  sess.timerInterval=setInterval(tickTimer,1000);
+  if(cfg.bgLevel>=4) startBgAnim();
+  if(cfg.exType==='x2') startTargetAnim();
+}
+
+function scheduleNextBeat(){
+  const ms=(60/cfg.bpm)*1000;
+  sess.metTimeout=setTimeout(()=>{
+    if(!sess.running||sess.paused) return;
+    playClick(); sess.beatCount++; onBeat(); scheduleNextBeat();
+  },ms);
+}
+function scheduleBeat(){ playClick(); sess.beatCount++; onBeat(); scheduleNextBeat(); }
+
+function playClick(){
+  if(!sess.audioCtx) return;
+  try{
+    const o=sess.audioCtx.createOscillator(),g=sess.audioCtx.createGain();
+    o.connect(g); g.connect(sess.audioCtx.destination);
+    o.frequency.value=880;
+    g.gain.setValueAtTime(0.35,sess.audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,sess.audioCtx.currentTime+0.07);
+    o.start(); o.stop(sess.audioCtx.currentTime+0.07);
+  }catch(e){}
+}
+function playFixationTone(){
+  if(!sess.audioCtx) return;
+  try{
+    const o=sess.audioCtx.createOscillator(),g=sess.audioCtx.createGain();
+    o.connect(g); g.connect(sess.audioCtx.destination);
+    o.frequency.value=440; o.type='sine';
+    g.gain.setValueAtTime(0.18,sess.audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,sess.audioCtx.currentTime+0.3);
+    o.start(); o.stop(sess.audioCtx.currentTime+0.3);
+  }catch(e){}
+}
+
+let bgRaf;
+function startBgAnim(){
+  function tick(){ sess.bgOffset+=cfg.bgLevel===5?1.6:0.65; renderBg(sess.bgOffset); bgRaf=requestAnimationFrame(tick); }
+  tick();
+}
+function renderBg(offset){
+  offset=offset||0;
+  const bg=document.getElementById('bg-layer'),l=cfg.bgLevel;
+  if(l===1) bg.style.background='#ffffff';
+  else if(l===2) bg.style.background='repeating-linear-gradient(90deg,#e0e0e0 0px,#e0e0e0 22px,#f8f8f8 22px,#f8f8f8 44px)';
+  else if(l===3) bg.style.background='repeating-conic-gradient(#ccc 0% 25%,#f2f2f2 0% 50%) 0 0/44px 44px';
+  else if(l===4){ const o=Math.round(offset)%44; bg.style.background=`repeating-conic-gradient(#bbb 0% 25%,#eeeeee 0% 50%) ${o}px ${o}px/44px 44px`; }
+  else if(l===5) bg.style.background=`repeating-linear-gradient(${45+offset*0.28}deg,#c4c4c4 0px,#c4c4c4 16px,#f0f0f0 16px,#f0f0f0 32px)`;
+}
+
+let targetRaf;
+function startTargetAnim(){
+  const el=document.getElementById('target-letter');
+  function tick(){
+    const speed=(cfg.bpm/60)*2.2;
+    sess.targetX+=speed*sess.targetDir;
+    if(Math.abs(sess.targetX)>cfg.x2Amp) sess.targetX=Math.sign(sess.targetX)*cfg.x2Amp;
+    el.style.transform=cfg.x2Dir==='horizontal'
+      ?`translateX(${Math.round(sess.targetX)}px)`
+      :`translateY(${Math.round(sess.targetX)}px)`;
+    targetRaf=requestAnimationFrame(tick);
+  }
+  tick();
+}
+
+function tickTimer(){
+  if(sess.paused) return;
+  sess.elapsed++; updateTimerDisplay();
+  if(sess.elapsed>=sess.totalSecs) window.endSession();
+}
+function updateTimerDisplay(){
+  const rem=sess.totalSecs-sess.elapsed;
+  const m=Math.floor(rem/60),s=rem%60;
+  document.getElementById('hud-timer').textContent=m+':'+String(s).padStart(2,'0');
+}
+
+window.togglePause=()=>{
+  sess.paused=!sess.paused;
+  document.getElementById('pause-btn').textContent=sess.paused?'Resume':'Pause';
+  if(sess.paused) document.getElementById('border-ring').className='neutral';
+};
+
+window.endSession=()=>{
+  sess.running=false;
+  clearTimeout(sess.metTimeout); clearInterval(sess.timerInterval);
+  cancelAnimationFrame(bgRaf); cancelAnimationFrame(targetRaf);
+  if(sess.videoStream){ sess.videoStream.getTracks().forEach(t=>t.stop()); sess.videoStream=null; }
+  sess.cameraActive=false;
+  document.getElementById('exercise-screen').classList.remove('active');
+  document.getElementById('border-ring').className='neutral';
+  const tl=document.getElementById('target-letter');
+  tl.style.transform=''; tl.classList.remove('fixation-flash','on-dark');
+  document.getElementById('rom-val-live').textContent='0°';
+  document.getElementById('rom-indicator').classList.remove('show');
+
+  // Show summary
+  populateSummary();
+  document.getElementById('summary-screen').classList.add('active');
+};
+
+function populateSummary(){
+  const elapsed = sess.elapsed;
+  const total   = sess.totalSecs;
+  const completed = elapsed >= total;
+
+  // Duration
+  const m=Math.floor(elapsed/60), s=elapsed%60;
+  document.getElementById('sum-duration').textContent = m+'m '+(s>0?s+'s':'');
+  const pct = Math.round((elapsed/total)*100);
+  document.getElementById('sum-duration-sub').textContent =
+    completed ? 'Full session completed ✓' : pct+'% of '+cfg.dur+' min session';
+
+  // Exercise type + plane
+  document.getElementById('sum-extype').textContent = cfg.exType.toUpperCase();
+  const planeLabel = cfg.plane==='horizontal' ? 'Horizontal (yaw)' : 'Vertical (pitch)';
+  document.getElementById('sum-plane').textContent =
+    cfg.exType==='x2'
+      ? planeLabel+' · Moving target'
+      : planeLabel+' · Stationary target';
+
+  // ROM
+  const romCell = document.getElementById('sum-rom-cell');
+  if(sess.romSamples.length>0){
+    const avg = Math.round(sess.romSamples.reduce((a,b)=>a+b,0)/sess.romSamples.length);
+    const peak = Math.round(Math.max(...sess.romSamples));
+    document.getElementById('sum-rom').textContent = avg+'°';
+    document.getElementById('sum-rom-sub').textContent = 'avg · peak '+peak+'° · target '+cfg.rom+'°';
+    const barPct = Math.min(100, Math.round((avg/cfg.rom)*100));
+    const bar = document.getElementById('sum-rom-bar');
+    bar.style.width = barPct+'%';
+    bar.style.background = barPct>=80 ? 'var(--green)' : barPct>=50 ? 'var(--amber)' : 'var(--red)';
+    document.getElementById('sum-rom-bar-wrap').style.display='block';
+    romCell.className = 'summary-cell '+(barPct>=80?'good':barPct>=50?'warn':'');
+    setTimeout(()=>{ bar.style.width=barPct+'%'; },50);
+  } else {
+    document.getElementById('sum-rom').textContent = 'N/A';
+    document.getElementById('sum-rom-sub').textContent = 'Camera not active';
+    romCell.className = 'summary-cell';
+  }
+
+  // Gaze fixation
+  const gazeCell = document.getElementById('sum-gaze-cell');
+  if(sess.gazeFramesTotal > 20){
+    const gazePct = Math.round((sess.gazeFramesOnTarget/sess.gazeFramesTotal)*100);
+    document.getElementById('sum-gaze').textContent = gazePct+'%';
+    document.getElementById('sum-gaze-sub').textContent =
+      gazePct>=80 ? 'Excellent fixation' :
+      gazePct>=60 ? 'Good fixation' :
+      gazePct>=40 ? 'Needs improvement' : 'Poor fixation';
+    gazeCell.className = 'summary-cell '+(gazePct>=80?'good':gazePct>=60?'highlight':gazePct>=40?'warn':'');
+  } else {
+    document.getElementById('sum-gaze').textContent = 'N/A';
+    document.getElementById('sum-gaze-sub').textContent = 'Camera not active';
+    gazeCell.className = 'summary-cell';
+  }
+
+  // Settings chips
+  const chipsEl = document.getElementById('sum-chips');
+  const sensLabels = {1:'Low sensitivity',2:'Low–Med sens.',3:'Medium sens.',4:'Med–High sens.',5:'High sensitivity'};
+  const bgLabels = {1:'Plain bg',2:'Striped bg',3:'Checkered bg',4:'Moving bg',5:'Flow bg'};
+  const chips = [
+    cfg.bpm+' BPM',
+    'ROM target '+cfg.rom+'°',
+    bgLabels[cfg.bgLevel],
+    sensLabels[cfg.sens],
+  ];
+  if(cfg.exType==='x2') chips.push('Amplitude '+cfg.x2Amp+'px');
+  chipsEl.innerHTML = chips.map(c=>`<span class="chip">${c}</span>`).join('');
+
+  // Subtitle
+  const subtitle = completed ? 'Full session completed — great work!' : 'Session ended early — '+pct+'% completed.';
+  document.getElementById('sum-subtitle').textContent = subtitle;
+}
+
+window.repeatSession = () => {
+  document.getElementById('summary-screen').classList.remove('active');
+  // Reset safety checks and go straight back to exercise
+  document.getElementById('epilepsy-check').checked = false;
+  document.getElementById('symptoms-check').checked = false;
+  document.getElementById('start-btn').disabled = true;
+  resetSessionState();
+  document.getElementById('setup-screen').classList.add('active');
+  // Scroll to safety section
+  setTimeout(()=>{
+    document.getElementById('start-btn').scrollIntoView({behavior:'smooth',block:'end'});
+  },100);
+};
+
+window.newSession = () => {
+  document.getElementById('summary-screen').classList.remove('active');
+  document.getElementById('epilepsy-check').checked = false;
+  document.getElementById('symptoms-check').checked = false;
+  document.getElementById('start-btn').disabled = true;
+  resetSessionState();
+  document.getElementById('setup-screen').classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+};
+
+function resetSessionState(){
+  document.getElementById('loading-overlay').style.display='flex';
+  document.getElementById('load-bar').style.width='0%';
+  document.getElementById('load-status').textContent='Initialising\u2026';
+  document.getElementById('camera-notice').style.display='none';
+  document.getElementById('camera-error').style.display='none';
+  sess.elapsed=0; sess.romHistory=[]; sess.faceLandmarker=null;
+  sess.peakRom=0; sess.irisBuf=[];
+  sess.romSamples=[]; sess.gazeFramesTotal=0; sess.gazeFramesOnTarget=0;
+  updateTimerDisplay();
+}
+</script>
+</body>
+</html>
